@@ -39,7 +39,7 @@ public class PanelInformacion extends JPanel {
     private final JLabel oro = new JLabel();
     private final JTextArea detalle = areaDeTexto(5);
     private final JTextArea registro = areaDeTexto(8);
-    private final Map<JButton, TipoUnidad> entrenamientos = new LinkedHashMap<>();
+    private final transient Map<JButton, TipoUnidad> entrenamientos = new LinkedHashMap<>();
     private final JButton finTurno = new JButton("Terminar turno");
 
     public PanelInformacion(Iterable<TipoUnidad> tipos, Acciones acciones) {
