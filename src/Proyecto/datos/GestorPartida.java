@@ -1,0 +1,140 @@
+package Proyecto.datos;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+
+import Proyecto.modelo.Arma;
+import Proyecto.modelo.Bando;
+import Proyecto.modelo.Castillo;
+import Proyecto.modelo.Edificio;
+import Proyecto.modelo.Jugador;
+import Proyecto.modelo.Mapa;
+import Proyecto.modelo.Mina;
+import Proyecto.modelo.Partida;
+import Proyecto.modelo.Posicion;
+import Proyecto.modelo.TipoUnidad;
+import Proyecto.modelo.Unidad;
+
+/** Carga y guarda las partidas en la carpeta de datos. */
+public class GestorPartida {
+    private final Path carpeta;
+    private final Map<String, TipoUnidad> tipos;
+
+    public GestorPartida(Path carpeta) throws IOException {
+        this.carpeta = carpeta;
+        this.tipos = new Repositorio<>(carpeta.resolve("unidades.txt"),
+                GestorPartida::leerTipo, TipoUnidad::codigo).cargar();
+    }
+
+    public Map<String, TipoUnidad> getTipos() {
+        return Collections.unmodifiableMap(tipos);
+    }
+
+    private static TipoUnidad leerTipo(String[] c) {
+        return new TipoUnidad(c[0], c[1], entero(c[2]), entero(c[3]), entero(c[4]), entero(c[5]),
+                entero(c[6]), entero(c[7]), new Arma(c[8], entero(c[9])));
+    }
+
+    public Partida nueva() throws IOException {
+        return leer(carpeta.resolve("escenario.txt"));
+    }
+
+    public boolean hayGuardada() {
+        return Files.exists(carpeta.resolve("partida.txt"));
+    }
+
+    public Partida cargar() throws IOException {
+        return leer(carpeta.resolve("partida.txt"));
+    }
+
+    private Partida leer(Path ruta) throws IOException {
+        Mapa mapa;
+        try {
+            mapa = new Mapa(leerMapa());
+        } catch (IllegalArgumentException e) {
+            throw new IOException("mapa.txt: " + e.getMessage(), e);
+        }
+        Partida partida = null;
+        for (String linea : ArchivoTxt.leer(ruta)) {
+            String[] c = ArchivoTxt.campos(linea);
+            try {
+                if (c[0].equals("TURNO")) {
+                    partida = new Partida(mapa, entero(c[1]), Bando.valueOf(c[2]));
+                    continue;
+                }
+                if (partida == null) {
+                    throw new IllegalArgumentException("La primera linea debe ser TURNO");
+                }
+                switch (c[0]) {
+                    case "JUGADOR" -> partida.agregar(new Jugador(Bando.valueOf(c[1]), entero(c[2])));
+                    case "EDIFICIO" -> partida.agregar(leerEdificio(c));
+                    case "UNIDAD" -> partida.agregar(leerUnidad(c));
+                    default -> throw new IllegalArgumentException("Registro desconocido: " + c[0]);
+                }
+            } catch (RuntimeException e) {
+                throw new IOException("Linea incorrecta en " + ruta + ": " + linea, e);
+            }
+        }
+        if (partida == null || partida.getJugador(Bando.AZUL) == null
+                || partida.getJugador(Bando.ROJO) == null) {
+            throw new IOException("Faltan el turno o los jugadores en " + ruta);
+        }
+        return partida;
+    }
+
+    /** El mapa usa '#' solo en comentarios, por eso sirve el mismo lector. */
+    private List<String> leerMapa() throws IOException {
+        return ArchivoTxt.leer(carpeta.resolve("mapa.txt"));
+    }
+
+    private Edificio leerEdificio(String[] c) {
+        Bando bando = Bando.valueOf(c[2]);
+        Posicion posicion = new Posicion(entero(c[3]), entero(c[4]));
+        int vida = entero(c[5]);
+        return switch (c[1]) {
+            case Castillo.CODIGO -> new Castillo(bando, posicion, vida);
+            case Mina.CODIGO -> new Mina(bando, posicion, vida);
+            default -> throw new IllegalArgumentException("Edificio desconocido: " + c[1]);
+        };
+    }
+
+    private Unidad leerUnidad(String[] c) {
+        TipoUnidad tipo = tipos.get(c[2]);
+        if (tipo == null) {
+            throw new IllegalArgumentException("Tipo de unidad desconocido: " + c[2]);
+        }
+        return new Unidad(entero(c[1]), tipo, Bando.valueOf(c[3]),
+                new Posicion(entero(c[4]), entero(c[5])), entero(c[6]),
+                Boolean.parseBoolean(c[7]), Boolean.parseBoolean(c[8]));
+    }
+
+    public void guardar(Partida partida) throws IOException {
+        List<String> lineas = new ArrayList<>();
+        lineas.add(ArchivoTxt.unir("TURNO", partida.getTurno(), partida.getBandoActual()));
+        for (Bando bando : Bando.values()) {
+            lineas.add(ArchivoTxt.unir("JUGADOR", bando, partida.getJugador(bando).getOro()));
+        }
+        for (Edificio e : partida.getEdificios()) {
+            lineas.add(ArchivoTxt.unir("EDIFICIO", e.getCodigo(), e.getBando(),
+                    e.getPosicion().x(), e.getPosicion().y(), e.getVida()));
+        }
+        for (Unidad u : partida.getUnidades()) {
+            lineas.add(ArchivoTxt.unir("UNIDAD", u.getId(), u.getTipo().codigo(), u.getBando(),
+                    u.getPosicion().x(), u.getPosicion().y(), u.getVida(), u.haMovido(), u.haAtacado()));
+        }
+        ArchivoTxt.escribir(carpeta.resolve("partida.txt"), lineas);
+    }
+
+    public void registrar(String evento) throws IOException {
+        ArchivoTxt.agregar(carpeta.resolve("historial.txt"), evento);
+    }
+
+    private static int entero(String texto) {
+        return Integer.parseInt(texto.strip());
+    }
+}
