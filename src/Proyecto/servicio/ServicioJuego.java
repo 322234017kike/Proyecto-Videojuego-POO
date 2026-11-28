@@ -1,5 +1,8 @@
 package Proyecto.servicio;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import Proyecto.modelo.Atacable;
 import Proyecto.modelo.Bando;
 import Proyecto.modelo.Castillo;
@@ -69,6 +72,45 @@ public class ServicioJuego {
                 : " (vida restante " + objetivo.getVida() + ")";
         partida.eliminarDestruidos();
         return resultado;
+    }
+
+    /** Casillas a las que la unidad puede moverse ahora; vacia si no puede. */
+    public List<Posicion> destinosPosibles(int id) {
+        Unidad unidad = partida.buscarUnidad(id);
+        List<Posicion> destinos = new ArrayList<>();
+        if (!puedeActuar(unidad) || unidad.haMovido() || unidad.haAtacado()) {
+            return destinos;
+        }
+        for (int y = 0; y < partida.getMapa().getAlto(); y++) {
+            for (int x = 0; x < partida.getMapa().getAncho(); x++) {
+                Posicion p = new Posicion(x, y);
+                if (unidad.getPosicion().distancia(p) <= unidad.getTipo().movimiento()
+                        && partida.estaLibre(p)) {
+                    destinos.add(p);
+                }
+            }
+        }
+        return destinos;
+    }
+
+    /** Casillas con enemigos que la unidad puede atacar ahora. */
+    public List<Posicion> objetivosPosibles(int id) {
+        Unidad unidad = partida.buscarUnidad(id);
+        if (!puedeActuar(unidad) || unidad.haAtacado()) {
+            return new ArrayList<>();
+        }
+        List<Atacable> todos = new ArrayList<>(partida.getUnidades());
+        todos.addAll(partida.getEdificios());
+        return new ArrayList<>(todos.stream()
+                .filter(o -> o.getBando() != unidad.getBando())
+                .map(Atacable::getPosicion)
+                .filter(p -> unidad.getPosicion().distancia(p) <= unidad.getTipo().alcance())
+                .toList());
+    }
+
+    private boolean puedeActuar(Unidad unidad) {
+        return partida.getGanador() == null && unidad != null
+                && unidad.getBando() == partida.getBandoActual();
     }
 
     /** Poder del atacante menos la defensa del objetivo y la del terreno. */
