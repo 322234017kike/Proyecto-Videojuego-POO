@@ -63,12 +63,12 @@ public class PanelInformacion extends JPanel {
             boton.setToolTipText("Vida " + tipo.vidaMaxima() + ", poder "
                     + (tipo.ataque() + tipo.arma().dano()) + ", defensa " + tipo.defensa()
                     + ", movimiento " + tipo.movimiento() + ", alcance " + tipo.alcance());
-            boton.addActionListener(e -> acciones.entrenar(tipo));
+            boton.addActionListener(_ -> acciones.entrenar(tipo));
             entrenamientos.put(boton, tipo);
             botones.add(boton);
         }
         finTurno.setFont(finTurno.getFont().deriveFont(Font.BOLD));
-        finTurno.addActionListener(e -> acciones.terminarTurno());
+        finTurno.addActionListener(_ -> acciones.terminarTurno());
         botones.add(finTurno);
 
         JPanel archivo = new JPanel(new GridLayout(1, 0, 4, 0));
@@ -110,7 +110,7 @@ public class PanelInformacion extends JPanel {
 
     private static JButton boton(String texto, Runnable accion) {
         JButton boton = new JButton(texto);
-        boton.addActionListener(e -> accion.run());
+        boton.addActionListener(_ -> accion.run());
         return boton;
     }
 
