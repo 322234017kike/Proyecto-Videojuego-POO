@@ -1,0 +1,16 @@
+# Estado inicial de una partida nueva
+# TURNO|numero|bando
+# JUGADOR|bando|oro
+# EDIFICIO|tipo|bando|x|y|vida
+# UNIDAD|id|tipo|bando|x|y|vida|haMovido|haAtacado
+TURNO|1|AZUL
+JUGADOR|AZUL|100
+JUGADOR|ROJO|50
+EDIFICIO|CASTILLO|AZUL|0|4|200
+EDIFICIO|MINA|AZUL|0|8|80
+EDIFICIO|CASTILLO|ROJO|11|5|200
+EDIFICIO|MINA|ROJO|11|1|80
+UNIDAD|1|GUERRERO|AZUL|1|4|100|false|false
+UNIDAD|2|MAGO|AZUL|1|5|70|false|false
+UNIDAD|3|GUERRERO|ROJO|10|5|100|false|false
+UNIDAD|4|MAGO|ROJO|10|4|70|false|false
