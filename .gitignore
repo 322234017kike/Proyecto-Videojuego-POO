@@ -1,0 +1,6 @@
+# Compilados de Eclipse
+bin/
+
+# Archivos que genera el juego
+datos/partida.txt
+datos/historial.txt
