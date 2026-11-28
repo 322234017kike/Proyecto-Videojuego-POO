@@ -1,0 +1,4 @@
+# tipo|nombre|vida|ataque|defensa|movimiento|alcance|costo|arma|dano del arma
+GUERRERO|Guerrero|100|18|8|3|1|50|Espada|10
+MAGO|Mago|70|14|3|2|3|70|Baston|16
+PALADIN|Paladin|130|20|10|3|1|110|Martillo|12
