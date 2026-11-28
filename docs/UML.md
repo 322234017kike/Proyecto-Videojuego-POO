@@ -1,0 +1,164 @@
+# Imperios: diagramas UML
+
+Los diagramas están en formato Mermaid. Se ven dibujados en GitHub, en VS Code con una
+extensión de Mermaid o pegando cada bloque en https://mermaid.live
+
+## 1. Casos de uso
+
+```mermaid
+flowchart LR
+    J([Jugador])
+    subgraph Imperios
+        A(Iniciar partida nueva)
+        B(Mover unidad)
+        C(Atacar objetivo)
+        D(Entrenar unidad)
+        E(Terminar turno)
+        F(Guardar partida)
+        G(Cargar partida)
+        H(Cobrar ingreso)
+        I(Registrar en historial)
+    end
+    J --- A
+    J --- B
+    J --- C
+    J --- D
+    J --- E
+    J --- F
+    J --- G
+    E -. include .-> H
+    B -. include .-> I
+    C -. include .-> I
+    D -. include .-> I
+    E -. include .-> I
+```
+
+## 2. Clases en Java
+
+```mermaid
+classDiagram
+    class Atacable {
+        <<interface>>
+        +getBando() Bando
+        +getPosicion() Posicion
+        +getVida() int
+        +getDefensa() int
+        +recibirDano(int)
+        +estaDestruido() boolean
+    }
+    class Unidad {
+        -int id
+        -Posicion posicion
+        -int vida
+        -boolean haMovido
+        -boolean haAtacado
+        +Unidad(Unidad otra)
+        +mover(Posicion)
+        +mover(int, int)
+        +getPoder() int
+    }
+    class Edificio {
+        <<abstract>>
+        -int vida
+        +getCodigo()* String
+        +getIngreso()* int
+        +getSimbolo()* char
+    }
+    class Partida {
+        -int turno
+        -Bando bandoActual
+        +objetivoEn(Posicion) Atacable
+        +estaLibre(Posicion) boolean
+        +getGanador() Bando
+        +cambiarTurno()
+    }
+    class ServicioJuego {
+        +mover(int, Posicion) String
+        +atacar(int, Posicion) String
+        +entrenar(TipoUnidad) String
+        +terminarTurno() String
+    }
+    class Repositorio~T~ {
+        +cargar() Map~String, T~
+    }
+    Atacable <|.. Unidad
+    Atacable <|.. Edificio
+    Edificio <|-- Castillo
+    Edificio <|-- Mina
+    Partida *-- "1" Mapa
+    Mapa *-- "many" Casilla
+    Casilla --> Terreno
+    Partida *-- "2" Jugador
+    Partida *-- "many" Unidad
+    Partida *-- "many" Edificio
+    Unidad --> TipoUnidad
+    TipoUnidad *-- Arma
+    ServicioJuego --> Partida
+    JuegoConsola --> ServicioJuego
+    JuegoConsola --> VistaConsola
+    JuegoConsola --> GestorPartida
+    GestorPartida ..> Repositorio~T~
+    GestorPartida ..> ArchivoTxt
+    GestorPartida ..> Partida
+```
+
+## 3. Clases en C++ (diseño pendiente de programar)
+
+```mermaid
+classDiagram
+    class Unidad {
+        <<abstract>>
+        #int vida
+        +atacar()* int
+    }
+    class Guerrero
+    class Mago
+    class Paladin
+    class Arma
+    Unidad <|-- Guerrero : virtual
+    Unidad <|-- Mago : virtual
+    Guerrero <|-- Paladin
+    Mago <|-- Paladin
+    Unidad *-- Arma
+```
+
+## 4. Secuencia de un ataque
+
+```mermaid
+sequenceDiagram
+    actor J as Jugador
+    participant C as JuegoConsola
+    participant S as ServicioJuego
+    participant P as Partida
+    participant O as Objetivo (Atacable)
+    participant G as GestorPartida
+    J->>C: atacar ID X Y
+    C->>S: atacar(id, posicion)
+    S->>P: buscarUnidad(id)
+    S->>P: objetivoEn(posicion)
+    P-->>S: objetivo
+    alt jugada no permitida
+        S-->>C: ReglaException
+        C-->>J: No se puede (motivo)
+    else jugada válida
+        S->>S: calcularDano()
+        S->>O: recibirDano(dano)
+        S->>P: eliminarDestruidos()
+        S-->>C: resultado
+        C->>G: registrar(evento)
+        C-->>J: mapa y resultado
+    end
+```
+
+## 5. Estados de la partida
+
+```mermaid
+stateDiagram-v2
+    [*] --> TurnoAzul : partida nueva
+    TurnoAzul --> TurnoRojo : fin
+    TurnoRojo --> TurnoAzul : fin
+    TurnoAzul --> Terminada : cae el castillo rojo
+    TurnoRojo --> Terminada : cae el castillo azul
+    Terminada --> TurnoAzul : nueva
+    Terminada --> [*] : salir
+```
