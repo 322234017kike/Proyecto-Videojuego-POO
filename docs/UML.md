@@ -77,7 +77,28 @@ classDiagram
         +atacar(int, Posicion) String
         +entrenar(TipoUnidad) String
         +terminarTurno() String
+        +destinosPosibles(int) List~Posicion~
+        +objetivosPosibles(int) List~Posicion~
     }
+    class VentanaJuego {
+        +entrenar(TipoUnidad)
+        +terminarTurno()
+        +nuevaPartida()
+        +guardar()
+        +cargar()
+    }
+    class Acciones {
+        <<interface>>
+    }
+    JFrame <|-- VentanaJuego
+    JPanel <|-- TableroPanel
+    JPanel <|-- PanelInformacion
+    Acciones <|.. VentanaJuego
+    VentanaJuego *-- TableroPanel
+    VentanaJuego *-- PanelInformacion
+    VentanaJuego --> ServicioJuego
+    VentanaJuego --> GestorPartida
+    PanelInformacion --> Acciones
     class Repositorio~T~ {
         +cargar() Map~String, T~
     }
