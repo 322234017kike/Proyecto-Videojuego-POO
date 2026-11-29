@@ -107,6 +107,7 @@ classDiagram
     JButton <|-- BotonMedieval
     JPanel <|-- FondoMenu
     Icon <|.. Moneda
+    Scrollable <|.. PanelInformacion
     MenuPrincipal *-- FondoMenu
     MenuPrincipal *-- BotonMedieval
     PanelInformacion *-- BotonMedieval
