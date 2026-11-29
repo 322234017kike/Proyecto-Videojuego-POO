@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Imperios</title>
+  <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+</head>
+<body style="margin:0; overflow:hidden; background:#221710; color:#f2e3be; font-family:serif">
+  <p id="estado" style="position:fixed; top:40%; left:0; right:0; margin:0; z-index:9999; pointer-events:none; text-align:center; font-size:22px">Cargando Imperios… la primera vez puede tardar.</p>
+  <div id="juego" style="width:100vw; height:calc(100vh - 22px)"></div>
+  <div style="font-size:12px; text-align:right; height:22px; line-height:22px; padding-right:8px">
+    Hecho con Java · Built with <a href="https://cheerpj.com/" style="color:#e8bc46">CheerpJ</a>
+  </div>
+  <script>
+    async function abrir() {
+      const estado = document.getElementById("estado");
+      try {
+        await cheerpjInit({ version: 17, status: "none" });
+        const juego = document.getElementById("juego");
+        cheerpjCreateDisplay(-1, -1, juego);
+        // El aviso de carga se quita hasta que aparece la primera ventana de Java.
+        new MutationObserver((_, observador) => {
+          if (juego.querySelector(".cjWindow")) {
+            estado.hidden = true;
+            observador.disconnect();
+          }
+        }).observe(juego, { childList: true, subtree: true });
+        // /app/ es la raiz del servidor: se agrega la carpeta donde esta publicada la pagina.
+        const carpeta = location.pathname.replace(/[^/]*$/, "");
+        const codigo = await cheerpjRunMain("Proyecto.web.MainWeb", "/app" + carpeta + "imperios.jar");
+        // Solo se llega aqui al pulsar SALIR o si el programa falla.
+        document.getElementById("juego").hidden = true;
+        estado.textContent = codigo === 0
+          ? "Saliste del juego. Recarga la página para volver a jugar."
+          : "El juego se cerró por un error. Recarga la página.";
+        estado.hidden = false;
+      } catch (error) {
+        estado.textContent = "No se pudo abrir el juego: " + error;
+        estado.hidden = false;
+      }
+    }
+    abrir();
+  </script>
+</body>
+</html>
