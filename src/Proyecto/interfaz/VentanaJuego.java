@@ -72,6 +72,10 @@ public class VentanaJuego extends JFrame implements PanelInformacion.Acciones {
 
     /** Clic izquierdo: ataca, mueve o selecciona segun lo que haya en la casilla. */
     void elegir(Posicion p) {
+        if (juego.getPartida().getGanador() != null) {
+            volverAlMenu();
+            return;
+        }
         Unidad elegida = unidadElegida();
         if (elegida != null && juego.objetivosPosibles(elegida.getId()).contains(p)) {
             jugar(() -> juego.atacar(elegida.getId(), p), elegida.getPosicion());
@@ -83,6 +87,12 @@ public class VentanaJuego extends JFrame implements PanelInformacion.Acciones {
             estado.setText(AYUDA);
             refrescar();
         }
+    }
+
+    /** Cierra el tablero y muestra otra vez el menu principal. */
+    private void volverAlMenu() {
+        new MenuPrincipal(gestor).setVisible(true);
+        dispose();
     }
 
     void cancelar() {
@@ -166,9 +176,9 @@ public class VentanaJuego extends JFrame implements PanelInformacion.Acciones {
 
     private void anunciarVictoria(Bando ganador) {
         String mensaje = "Victoria del reino " + ganador;
-        estado.setText(mensaje);
+        // El tablero muestra la pantalla de victoria.
+        estado.setText(mensaje + ". Haz clic en el tablero para volver al menú.");
         panel.anotar(mensaje);
-        JOptionPane.showMessageDialog(this, mensaje, "Fin de la partida", JOptionPane.INFORMATION_MESSAGE);
     }
 
     /** Unidad propia seleccionada, o null. */

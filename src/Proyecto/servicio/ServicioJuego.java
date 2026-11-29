@@ -125,8 +125,7 @@ public class ServicioJuego {
         for (int paso = 0; paso < unidad.getTipo().movimiento(); paso++) {
             List<Posicion> siguientes = new ArrayList<>();
             for (Posicion p : frontera) {
-                for (Posicion vecina : List.of(new Posicion(p.x() + 1, p.y()), new Posicion(p.x() - 1, p.y()),
-                        new Posicion(p.x(), p.y() + 1), new Posicion(p.x(), p.y() - 1))) {
+                for (Posicion vecina : p.vecinas()) {
                     if (mapa.contiene(vecina) && mapa.getCasilla(vecina).getTerreno().esTransitable()
                             && visitadas.add(vecina)) {
                         siguientes.add(vecina);

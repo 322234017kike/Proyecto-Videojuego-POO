@@ -14,6 +14,7 @@ import java.util.function.Consumer;
 
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
+import javax.swing.Timer;
 
 import Proyecto.modelo.Atacable;
 import Proyecto.modelo.Bando;
@@ -31,6 +32,7 @@ public class TableroPanel extends JPanel {
     private static final int CELDA_INICIAL = 56;
     /** Espacio que ocupa el marco alrededor del mapa. */
     private static final int MARCO = 18;
+    private static final int MILISEGUNDOS = 40;
 
     static final Color AZUL = new Color(37, 99, 200);
     static final Color ROJO = new Color(190, 50, 45);
@@ -42,6 +44,11 @@ public class TableroPanel extends JPanel {
     private transient Posicion seleccion;
     private transient List<Posicion> destinos = List.of();
     private transient List<Posicion> objetivos = List.of();
+    private final long inicio = System.nanoTime();
+    private final transient Animaciones animaciones = new Animaciones();
+    private final transient Timer reloj = new Timer(MILISEGUNDOS, _ -> repaint());
+    /** Segundo en que se gano la partida; negativo mientras nadie ha ganado. */
+    private double victoria = -1;
 
     /**
      * @param alElegir    recibe la casilla del clic izquierdo
@@ -70,7 +77,24 @@ public class TableroPanel extends JPanel {
         this.seleccion = seleccion;
         this.destinos = List.copyOf(destinos);
         this.objetivos = List.copyOf(objetivos);
+        animaciones.registrar(partida, tiempo());
+        if (partida.getGanador() != null && victoria < 0) {
+            victoria = tiempo();
+        }
         repaint();
+    }
+
+    /** La animacion solo corre mientras el tablero esta en una ventana. */
+    @Override
+    public void addNotify() {
+        super.addNotify();
+        reloj.start();
+    }
+
+    @Override
+    public void removeNotify() {
+        reloj.stop();
+        super.removeNotify();
     }
 
     @Override
@@ -168,14 +192,19 @@ public class TableroPanel extends JPanel {
             marco(g2, seleccion, lado, SELECCION);
         }
         for (Unidad u : partida.getUnidades()) {
-            dibujarUnidad(g2, u, lado);
+            dibujarUnidad(g2, u, lado, tiempo);
+        }
+        animaciones.dibujarDanos(g2, lado, tiempo);
+        if (partida.getGanador() != null) {
+            Victoria.dibujar(g2, mapa.getAncho() * lado, mapa.getAlto() * lado, partida.getGanador(),
+                    tiempo - victoria);
         }
         g2.dispose();
     }
 
-    /** Segundos transcurridos; con 0 el tablero se ve quieto. */
+    /** Segundos transcurridos desde que se creo el tablero. */
     private double tiempo() {
-        return 0;
+        return (System.nanoTime() - inicio) / 1e9;
     }
 
     /** Marco de madera con remaches dorados alrededor del mapa. */
@@ -206,9 +235,10 @@ public class TableroPanel extends JPanel {
         Dibujos.placa(g, x, y, lado, String.valueOf(e.getVida()));
     }
 
-    private void dibujarUnidad(Graphics2D g, Unidad u, int lado) {
-        double x = u.getPosicion().x() * lado;
-        double y = u.getPosicion().y() * lado;
+    private void dibujarUnidad(Graphics2D g, Unidad u, int lado, double tiempo) {
+        double[] donde = animaciones.posicionDe(u, tiempo);
+        double x = donde[0] * lado;
+        double y = donde[1] * lado;
         boolean agotada = u.getBando() == partida.getBandoActual() && u.haAtacado();
         Dibujos.ficha(g, x, y, lado, color(u.getBando()), u.getTipo().codigo(), u.getTipo().simbolo(), agotada);
         Dibujos.vida(g, x, y, lado, (double) u.getVida() / u.getTipo().vidaMaxima());
@@ -217,7 +247,9 @@ public class TableroPanel extends JPanel {
     private void marco(Graphics2D g, Posicion p, int lado, Color color) {
         int x = p.x() * lado;
         int y = p.y() * lado;
-        g.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), 80));
+        // El halo late para llamar la atencion.
+        int halo = (int) (90 + 60 * Math.sin(tiempo() * 6));
+        g.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), halo));
         g.setStroke(new BasicStroke(8));
         g.drawRoundRect(x + 3, y + 3, lado - 6, lado - 6, 14, 14);
         g.setColor(color);

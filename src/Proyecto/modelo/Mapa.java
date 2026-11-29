@@ -1,6 +1,12 @@
 package Proyecto.modelo;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /** Matriz de casillas. */
 public class Mapa {
@@ -37,6 +43,36 @@ public class Mapa {
 
     public boolean contiene(Posicion p) {
         return p.x() >= 0 && p.x() < ancho && p.y() >= 0 && p.y() < alto;
+    }
+
+    /**
+     * Camino mas corto por casillas transitables, incluyendo ambos extremos. Si no
+     * hay ninguno, devuelve solo el origen y el destino.
+     */
+    public List<Posicion> camino(Posicion origen, Posicion destino) {
+        Map<Posicion, Posicion> desde = new HashMap<>();
+        Deque<Posicion> pendientes = new ArrayDeque<>();
+        desde.put(origen, origen);
+        pendientes.add(origen);
+        while (!pendientes.isEmpty() && !desde.containsKey(destino)) {
+            Posicion p = pendientes.remove();
+            for (Posicion vecina : p.vecinas()) {
+                if (contiene(vecina) && getCasilla(vecina).getTerreno().esTransitable()
+                        && desde.putIfAbsent(vecina, p) == null) {
+                    pendientes.add(vecina);
+                }
+            }
+        }
+        if (!desde.containsKey(destino)) {
+            return List.of(origen, destino);
+        }
+        List<Posicion> pasos = new ArrayList<>();
+        for (Posicion p = destino; !p.equals(origen); p = desde.get(p)) {
+            pasos.add(p);
+        }
+        pasos.add(origen);
+        Collections.reverse(pasos);
+        return pasos;
     }
 
     public Casilla getCasilla(Posicion p) {
