@@ -100,6 +100,23 @@ classDiagram
         +guardar(Partida, String)
         +cargar(String) Partida
     }
+    class Animaciones {
+        +registrar(Partida, double)
+        +posicionDe(Unidad, double) double[]
+    }
+    JButton <|-- BotonMedieval
+    JPanel <|-- FondoMenu
+    Icon <|.. Moneda
+    MenuPrincipal *-- FondoMenu
+    MenuPrincipal *-- BotonMedieval
+    PanelInformacion *-- BotonMedieval
+    PanelInformacion --> Moneda
+    TableroPanel *-- Animaciones
+    TableroPanel ..> Dibujos
+    TableroPanel ..> Victoria
+    FondoMenu ..> Dibujos
+    Dibujos ..> Estilo
+    BotonMedieval ..> Estilo
     JFrame <|-- MenuPrincipal
     MenuPrincipal --> GestorPartida
     MenuPrincipal ..> VentanaJuego : abre
