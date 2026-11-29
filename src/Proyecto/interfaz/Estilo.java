@@ -26,6 +26,11 @@ final class Estilo {
 
     /** La primera letra instalada de la lista; si no hay ninguna, una con remates. */
     private static String familia(String... preferidas) {
+        // Se puede fijar la letra para no revisar todas las instaladas (version web).
+        String fija = System.getProperty("imperios.fuente");
+        if (fija != null) {
+            return fija;
+        }
         String[] instaladas = GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames();
         for (String nombre : preferidas) {
             if (Arrays.asList(instaladas).contains(nombre)) {

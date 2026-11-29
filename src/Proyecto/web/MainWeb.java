@@ -1,5 +1,6 @@
 package Proyecto.web;
 
+import java.awt.Font;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -20,6 +21,8 @@ public class MainWeb {
     public static void main(String[] args) throws IOException {
         // Botones de los dialogos en espanol, sin depender del navegador.
         Locale.setDefault(Locale.forLanguageTag("es-MX"));
+        // En el navegador no hay letras del sistema; buscarlas retrasa el arranque.
+        System.setProperty("imperios.fuente", Font.SERIF);
         // Se puede indicar otra carpeta, por ejemplo para probar fuera del navegador.
         Path carpeta = Path.of(args.length > 0 ? args[0] : "/files/imperios");
         Files.createDirectories(carpeta);
