@@ -219,7 +219,7 @@ public class TableroPanel extends JPanel {
         g.fillOval(x + lado / 8, y + lado / 16, lado * 3 / 4, lado * 3 / 4);
         g.setColor(Color.WHITE);
         g.drawOval(x + lado / 8, y + lado / 16, lado * 3 / 4, lado * 3 / 4);
-        letra(g, u.getTipo().simbolo() + "" + u.getId(), x + lado / 2, y + lado * 7 / 16, lado / 3);
+        letra(g, String.valueOf(u.getTipo().simbolo()), x + lado / 2, y + lado * 7 / 16, lado / 3);
         // Barra de vida.
         int ancho = lado * 3 / 4;
         int lleno = ancho * u.getVida() / u.getTipo().vidaMaxima();
