@@ -122,7 +122,7 @@ public class ServicioJuego {
         // Busqueda en anchura: cada vuelta avanza un paso.
         visitadas.add(origen);
         List<Posicion> frontera = List.of(origen);
-        for (int paso = 0; paso < unidad.getTipo().movimiento(); paso++) {
+        for (int paso = 0; paso < unidad.getTipo().movimiento() && !frontera.isEmpty(); paso++) {
             List<Posicion> siguientes = new ArrayList<>();
             for (Posicion p : frontera) {
                 for (Posicion vecina : p.vecinas()) {

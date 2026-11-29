@@ -28,7 +28,8 @@ public class Repositorio<T> {
             try {
                 elemento = lector.apply(ArchivoTxt.campos(linea));
             } catch (RuntimeException e) {
-                throw new IOException("Linea incorrecta en " + ruta + ": " + linea, e);
+                throw new IOException("Linea incorrecta en " + ruta + ": " + linea + "\n"
+                        + ArchivoTxt.motivo(e), e);
             }
             if (elementos.put(clave.apply(elemento), elemento) != null) {
                 throw new IOException("Clave repetida en " + ruta + ": " + linea);

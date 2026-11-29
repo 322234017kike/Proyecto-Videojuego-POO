@@ -67,6 +67,9 @@ public class GestorPartida {
     /** Partida nueva en la que empieza el reino indicado. */
     public Partida nueva(Bando primero) throws IOException {
         Partida partida = leer(carpeta.resolve("escenario.txt"));
+        if (partida.getGanador() != null) {
+            throw new IOException("escenario.txt necesita un castillo para cada reino");
+        }
         partida.comenzarCon(primero);
         return partida;
     }
@@ -120,25 +123,31 @@ public class GestorPartida {
                 if (c[0].equals("TURNO")) {
                     // El cuarto campo (quien empezo) no esta en escenario.txt.
                     Bando primero = c.length > 3 ? Bando.valueOf(c[3]) : Bando.AZUL;
-                    partida = new Partida(mapa, entero(c[1]), Bando.valueOf(c[2]), primero);
+                    partida = new Partida(mapa, minimo("turno", entero(c[1]), 1), Bando.valueOf(c[2]), primero);
                     continue;
                 }
                 if (partida == null) {
                     throw new IllegalArgumentException("La primera linea debe ser TURNO");
                 }
                 switch (c[0]) {
-                    case "JUGADOR" -> partida.agregar(new Jugador(Bando.valueOf(c[1]), entero(c[2])));
+                    case "JUGADOR" -> partida.agregar(
+                            new Jugador(Bando.valueOf(c[1]), minimo("oro", entero(c[2]), 0)));
                     case "EDIFICIO" -> partida.agregar(leerEdificio(c));
                     case "UNIDAD" -> partida.agregar(leerUnidad(c));
                     default -> throw new IllegalArgumentException("Registro desconocido: " + c[0]);
                 }
             } catch (RuntimeException e) {
-                throw new IOException("Linea incorrecta en " + ruta + ": " + linea, e);
+                throw new IOException("Linea incorrecta en " + ruta + ": " + linea + "\n"
+                        + ArchivoTxt.motivo(e), e);
             }
         }
         if (partida == null || partida.getJugador(Bando.AZUL) == null
                 || partida.getJugador(Bando.ROJO) == null) {
             throw new IOException("Faltan el turno o los jugadores en " + ruta);
+        }
+        // Una partida terminada conserva un solo castillo; sin ninguno no tiene sentido.
+        if (partida.getEdificios().stream().noneMatch(e -> e instanceof Castillo)) {
+            throw new IOException("No hay ningun castillo en " + ruta);
         }
         return partida;
     }
@@ -151,7 +160,7 @@ public class GestorPartida {
     private Edificio leerEdificio(String[] c) {
         Bando bando = Bando.valueOf(c[2]);
         Posicion posicion = new Posicion(entero(c[3]), entero(c[4]));
-        int vida = entero(c[5]);
+        int vida = minimo("vida", entero(c[5]), 1);
         return switch (c[1]) {
             case Castillo.CODIGO -> new Castillo(bando, posicion, vida);
             case Mina.CODIGO -> new Mina(bando, posicion, vida);
@@ -164,8 +173,12 @@ public class GestorPartida {
         if (tipo == null) {
             throw new IllegalArgumentException("Tipo de unidad desconocido: " + c[2]);
         }
+        int vida = minimo("vida", entero(c[6]), 1);
+        if (vida > tipo.vidaMaxima()) {
+            throw new IllegalArgumentException("La vida " + vida + " supera la maxima " + tipo.vidaMaxima());
+        }
         return new Unidad(entero(c[1]), tipo, Bando.valueOf(c[3]),
-                new Posicion(entero(c[4]), entero(c[5])), entero(c[6]),
+                new Posicion(entero(c[4]), entero(c[5])), vida,
                 Boolean.parseBoolean(c[7]), Boolean.parseBoolean(c[8]));
     }
 
@@ -194,6 +207,13 @@ public class GestorPartida {
 
     public void registrar(String evento) throws IOException {
         ArchivoTxt.agregar(carpeta.resolve("historial.txt"), evento);
+    }
+
+    private static int minimo(String campo, int valor, int minimo) {
+        if (valor < minimo) {
+            throw new IllegalArgumentException("El valor de " + campo + " no puede ser menor que " + minimo);
+        }
+        return valor;
     }
 
     private static int entero(String texto) {

@@ -39,6 +39,17 @@ public final class ArchivoTxt {
                 .toArray(String[]::new);
     }
 
+    /** Explica por que no se pudo interpretar una linea. */
+    static String motivo(RuntimeException e) {
+        if (e instanceof IndexOutOfBoundsException) {
+            return "Faltan campos en la linea";
+        }
+        if (e instanceof NumberFormatException) {
+            return "Se esperaba un numero entero. " + e.getMessage();
+        }
+        return e.getMessage();
+    }
+
     public static String unir(Object... campos) {
         StringBuilder linea = new StringBuilder();
         for (Object campo : campos) {
