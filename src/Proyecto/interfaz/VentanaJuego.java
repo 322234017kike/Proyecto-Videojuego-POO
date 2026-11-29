@@ -1,6 +1,7 @@
 package Proyecto.interfaz;
 
 import java.awt.BorderLayout;
+import java.awt.Font;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.IOException;
@@ -44,7 +45,11 @@ public class VentanaJuego extends JFrame implements PanelInformacion.Acciones {
         this.tablero = new TableroPanel(this::elegir, this::cancelar);
         this.panel = new PanelInformacion(gestor.getTipos().values(), this);
 
-        estado.setBorder(new EmptyBorder(4, 8, 4, 8));
+        estado.setBorder(new EmptyBorder(8, 14, 8, 14));
+        estado.setFont(Estilo.letra(Font.BOLD, 16));
+        estado.setOpaque(true);
+        estado.setBackground(Estilo.MADERA_OSCURA);
+        estado.setForeground(Estilo.PERGAMINO);
         add(tablero, BorderLayout.CENTER);
         add(panel, BorderLayout.EAST);
         add(estado, BorderLayout.SOUTH);
