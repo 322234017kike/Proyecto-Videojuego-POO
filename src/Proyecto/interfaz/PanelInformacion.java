@@ -16,6 +16,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
+import javax.swing.JViewport;
 import javax.swing.border.TitledBorder;
 
 import Proyecto.modelo.Bando;
@@ -145,6 +146,8 @@ public class PanelInformacion extends JPanel {
         panel.setBorder(borde);
         panel.setOpaque(false);
         panel.getViewport().setOpaque(false);
+        // Con fondo transparente hay que redibujar todo al desplazar el texto.
+        panel.getViewport().setScrollMode(JViewport.SIMPLE_SCROLL_MODE);
         return panel;
     }
 }
