@@ -34,10 +34,11 @@ public class VentanaJuego extends JFrame implements PanelInformacion.Acciones {
     /** Casilla elegida, o null. */
     private transient Posicion seleccion;
 
-    public VentanaJuego(GestorPartida gestor) throws IOException {
+    /** Abre el tablero con una partida nueva o cargada desde el menu. */
+    public VentanaJuego(GestorPartida gestor, Partida partida) {
         super("Imperios");
         this.gestor = gestor;
-        this.juego = new ServicioJuego(gestor.nueva());
+        this.juego = new ServicioJuego(partida);
         this.tablero = new TableroPanel(this::elegir, this::cancelar);
         this.panel = new PanelInformacion(gestor.getTipos().values(), this);
 
@@ -147,7 +148,10 @@ public class VentanaJuego extends JFrame implements PanelInformacion.Acciones {
 
     /** Avisa que reino salio sorteado para empezar. */
     private void anunciarInicio() {
-        String mensaje = "Empieza el reino " + juego.getPartida().getBandoActual();
+        Partida partida = juego.getPartida();
+        // Una partida cargada puede ir ya avanzada.
+        String mensaje = (partida.getTurno() == 1 && partida.getBandoActual() == partida.getPrimerBando()
+                ? "Empieza el reino " : "Juega el reino ") + partida.getBandoActual();
         panel.anotar(mensaje);
         estado.setText(mensaje + ". " + AYUDA);
     }

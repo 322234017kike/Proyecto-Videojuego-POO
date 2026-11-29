@@ -10,11 +10,11 @@ import javax.swing.UIManager;
 
 import Proyecto.consola.JuegoConsola;
 import Proyecto.datos.GestorPartida;
-import Proyecto.interfaz.VentanaJuego;
+import Proyecto.interfaz.MenuPrincipal;
 
 /**
  * Punto de entrada. Ejecutar desde la carpeta del proyecto (ProyectoPOO).
- * Abre la ventana grafica; con el argumento --consola se juega en texto.
+ * Abre el menu principal; con el argumento --consola se juega en texto.
  */
 public class Main {
     private static final String OPCION_CONSOLA = "--consola";
@@ -53,7 +53,7 @@ public class Main {
             System.err.println("No se pudo usar la apariencia del sistema: " + e.getMessage());
         }
         try {
-            new VentanaJuego(new GestorPartida(datos)).setVisible(true);
+            new MenuPrincipal(new GestorPartida(datos)).setVisible(true);
         } catch (IOException e) {
             JOptionPane.showMessageDialog(null, mensajeDeError(datos, e), "Imperios",
                     JOptionPane.ERROR_MESSAGE);
