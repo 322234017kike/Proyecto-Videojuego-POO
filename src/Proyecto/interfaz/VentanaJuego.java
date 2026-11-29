@@ -86,32 +86,6 @@ public class VentanaJuego extends JFrame implements PanelInformacion.Acciones {
     }
 
     @Override
-    public void nuevaPartida() {
-        if (confirmar("¿Empezar una partida nueva? Se pierde lo que no hayas guardado.")) {
-            reemplazar(null);
-        }
-    }
-
-    @Override
-    public void cargar() {
-        try {
-            List<String> nombres = gestor.listarGuardadas();
-            if (nombres.isEmpty()) {
-                estado.setText("Todavía no hay una partida guardada");
-                return;
-            }
-            Object elegida = JOptionPane.showInputDialog(this,
-                    "Elige la partida. Se pierde lo que no hayas guardado.", "Cargar partida",
-                    JOptionPane.PLAIN_MESSAGE, null, nombres.toArray(), nombres.get(0));
-            if (elegida != null) {
-                reemplazar((String) elegida);
-            }
-        } catch (IOException e) {
-            errorDeArchivo(e);
-        }
-    }
-
-    @Override
     public void guardar() {
         String nombre = DialogoNombre.pedir(this);
         if (nombre != null && (!gestor.existe(nombre)
@@ -124,23 +98,6 @@ public class VentanaJuego extends JFrame implements PanelInformacion.Acciones {
         try {
             gestor.guardar(juego.getPartida(), nombre);
             estado.setText("Partida guardada como " + nombre);
-        } catch (IOException e) {
-            errorDeArchivo(e);
-        }
-    }
-
-    /** Sustituye la partida actual por la guardada con ese nombre; con null, por una nueva. */
-    void reemplazar(String nombre) {
-        boolean guardada = nombre != null;
-        try {
-            juego = new ServicioJuego(guardada ? gestor.cargar(nombre) : gestor.nueva());
-            seleccion = null;
-            panel.limpiarRegistro();
-            estado.setText(guardada ? "Partida cargada: " + nombre : AYUDA);
-            refrescar();
-            if (!guardada) {
-                anunciarInicio();
-            }
         } catch (IOException e) {
             errorDeArchivo(e);
         }

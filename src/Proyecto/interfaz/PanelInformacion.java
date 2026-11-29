@@ -28,11 +28,7 @@ public class PanelInformacion extends JPanel {
 
         void terminarTurno();
 
-        void nuevaPartida();
-
         void guardar();
-
-        void cargar();
     }
 
     private final JLabel turno = new JLabel();
@@ -71,11 +67,7 @@ public class PanelInformacion extends JPanel {
         finTurno.addActionListener(_ -> acciones.terminarTurno());
         botones.add(finTurno);
 
-        JPanel archivo = new JPanel(new GridLayout(1, 0, 4, 0));
-        archivo.add(boton("Nueva", acciones::nuevaPartida));
-        archivo.add(boton("Guardar", acciones::guardar));
-        archivo.add(boton("Cargar", acciones::cargar));
-        botones.add(archivo);
+        botones.add(boton("Guardar", acciones::guardar));
         arriba.add(botones, BorderLayout.SOUTH);
 
         add(arriba, BorderLayout.NORTH);
@@ -102,10 +94,6 @@ public class PanelInformacion extends JPanel {
     public void anotar(String mensaje) {
         registro.append(mensaje + "\n");
         registro.setCaretPosition(registro.getDocument().getLength());
-    }
-
-    public void limpiarRegistro() {
-        registro.setText("");
     }
 
     private static JButton boton(String texto, Runnable accion) {
