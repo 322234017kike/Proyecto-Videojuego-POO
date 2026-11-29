@@ -1,4 +1,4 @@
-# tipo	|nombre		|vida|ataque|defensa|movimiento|alcance|costo|arma	  |dano del arma
-GUERRERO|Guerrero	|100 |18	|8		|3		   |1	   |60	 |Espada  |10
-MAGO	|Mago		|85  |15	|7		|2		   |3	   |80	 |Baston  |15
-PALADIN |Paladin	|130 |20	|10		|3		   |1	   |110	 |Martillo|16
+# tipo	|nombre		|vida|ataque|defensa|movimiento|alcance|costo|arma	  |dano|cruza agua
+GUERRERO|Guerrero	|100 |18	|8		|3		   |1	   |60	 |Espada  |10  |NO
+MAGO	|Mago		|85  |15	|7		|2		   |3	   |80	 |Baston  |15  |SI
+PALADIN |Paladin	|130 |20	|10		|3		   |1	   |110	 |Martillo|16  |NO

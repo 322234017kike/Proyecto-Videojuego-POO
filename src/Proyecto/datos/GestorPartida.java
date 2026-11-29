@@ -39,7 +39,14 @@ public class GestorPartida {
 
     private static TipoUnidad leerTipo(String[] c) {
         return new TipoUnidad(c[0], c[1], entero(c[2]), entero(c[3]), entero(c[4]), entero(c[5]),
-                entero(c[6]), entero(c[7]), new Arma(c[8], entero(c[9])));
+                entero(c[6]), entero(c[7]), new Arma(c[8], entero(c[9])), siNo(c[10]));
+    }
+
+    private static boolean siNo(String texto) {
+        if (!texto.equalsIgnoreCase("SI") && !texto.equalsIgnoreCase("NO")) {
+            throw new IllegalArgumentException("Se esperaba SI o NO: " + texto);
+        }
+        return texto.equalsIgnoreCase("SI");
     }
 
     /** Partida nueva en la que se sortea que reino juega primero. */

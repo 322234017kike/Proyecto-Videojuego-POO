@@ -1,13 +1,16 @@
 package Proyecto.servicio;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import Proyecto.modelo.Atacable;
 import Proyecto.modelo.Bando;
 import Proyecto.modelo.Castillo;
 import Proyecto.modelo.Edificio;
 import Proyecto.modelo.Jugador;
+import Proyecto.modelo.Mapa;
 import Proyecto.modelo.Partida;
 import Proyecto.modelo.Posicion;
 import Proyecto.modelo.TipoUnidad;
@@ -42,6 +45,10 @@ public class ServicioJuego {
         if (pasos > unidad.getTipo().movimiento()) {
             throw new ReglaException("Demasiado lejos: " + pasos + " pasos y su movimiento es "
                     + unidad.getTipo().movimiento());
+        }
+        if (!alcanzables(unidad).contains(destino)) {
+            throw new ReglaException("El " + unidad.getTipo().nombre()
+                    + " no puede cruzar el lago: no tiene camino con su movimiento");
         }
         unidad.mover(destino);
         return unidad.getDescripcion() + " se movio a " + destino;
@@ -81,16 +88,54 @@ public class ServicioJuego {
         if (!puedeActuar(unidad) || unidad.haMovido() || unidad.haAtacado()) {
             return destinos;
         }
+        Set<Posicion> alcanzables = alcanzables(unidad);
         for (int y = 0; y < partida.getMapa().getAlto(); y++) {
             for (int x = 0; x < partida.getMapa().getAncho(); x++) {
                 Posicion p = new Posicion(x, y);
-                if (unidad.getPosicion().distancia(p) <= unidad.getTipo().movimiento()
-                        && partida.estaLibre(p)) {
+                if (alcanzables.contains(p) && partida.estaLibre(p)) {
                     destinos.add(p);
                 }
             }
         }
         return destinos;
+    }
+
+    /**
+     * Casillas a las que llega con su movimiento, esten ocupadas o no. Quien
+     * cruza el agua puede saltarla; los demas avanzan paso a paso rodeandola.
+     */
+    private Set<Posicion> alcanzables(Unidad unidad) {
+        Mapa mapa = partida.getMapa();
+        Posicion origen = unidad.getPosicion();
+        Set<Posicion> visitadas = new HashSet<>();
+        if (unidad.getTipo().cruzaAgua()) {
+            for (int y = 0; y < mapa.getAlto(); y++) {
+                for (int x = 0; x < mapa.getAncho(); x++) {
+                    Posicion p = new Posicion(x, y);
+                    if (origen.distancia(p) <= unidad.getTipo().movimiento()) {
+                        visitadas.add(p);
+                    }
+                }
+            }
+            return visitadas;
+        }
+        // Busqueda en anchura: cada vuelta avanza un paso.
+        visitadas.add(origen);
+        List<Posicion> frontera = List.of(origen);
+        for (int paso = 0; paso < unidad.getTipo().movimiento(); paso++) {
+            List<Posicion> siguientes = new ArrayList<>();
+            for (Posicion p : frontera) {
+                for (Posicion vecina : List.of(new Posicion(p.x() + 1, p.y()), new Posicion(p.x() - 1, p.y()),
+                        new Posicion(p.x(), p.y() + 1), new Posicion(p.x(), p.y() - 1))) {
+                    if (mapa.contiene(vecina) && mapa.getCasilla(vecina).getTerreno().esTransitable()
+                            && visitadas.add(vecina)) {
+                        siguientes.add(vecina);
+                    }
+                }
+            }
+            frontera = siguientes;
+        }
+        return visitadas;
     }
 
     /** Casillas con enemigos que la unidad puede atacar ahora. */
