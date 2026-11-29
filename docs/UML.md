@@ -107,9 +107,7 @@ classDiagram
     class VentanaJuego {
         +entrenar(TipoUnidad)
         +terminarTurno()
-        +nuevaPartida()
         +guardar()
-        +cargar()
     }
     class Acciones {
         <<interface>>
@@ -209,7 +207,7 @@ stateDiagram-v2
     TurnoRojo --> TurnoAzul : fin
     TurnoAzul --> Terminada : cae el castillo rojo
     TurnoRojo --> Terminada : cae el castillo azul
-    Terminada --> TurnoAzul : nueva
-    Terminada --> TurnoRojo : nueva
+    Terminada --> TurnoAzul : nueva (consola)
+    Terminada --> TurnoRojo : nueva (consola)
     Terminada --> [*] : salir
 ```
