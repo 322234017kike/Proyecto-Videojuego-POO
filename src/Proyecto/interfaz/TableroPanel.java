@@ -9,6 +9,7 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -32,7 +33,7 @@ public class TableroPanel extends JPanel {
     private static final int CELDA_INICIAL = 56;
     /** Espacio que ocupa el marco alrededor del mapa. */
     private static final int MARCO = 18;
-    private static final int MILISEGUNDOS = 40;
+    private static final int MILISEGUNDOS = 50;
 
     static final Color AZUL = new Color(37, 99, 200);
     static final Color ROJO = new Color(190, 50, 45);
@@ -41,6 +42,7 @@ public class TableroPanel extends JPanel {
     private static final Color OBJETIVO = new Color(255, 40, 40);
 
     private transient Partida partida;
+    private transient BufferedImage fondo;
     private transient Posicion seleccion;
     private transient List<Posicion> destinos = List.of();
     private transient List<Posicion> objetivos = List.of();
@@ -158,21 +160,18 @@ public class TableroPanel extends JPanel {
         }
         Graphics2D g2 = (Graphics2D) g.create();
         Estilo.suavizar(g2);
-        g2.setPaint(new GradientPaint(0, 0, new Color(76, 54, 36), 0, getHeight(), new Color(34, 23, 15)));
-        g2.fillRect(0, 0, getWidth(), getHeight());
+        double tiempo = tiempo();
+        dibujarFondo(g2);
         int lado = lado();
         g2.translate(margenX(), margenY());
         Mapa mapa = partida.getMapa();
-        dibujarMarco(g2, mapa.getAncho() * lado, mapa.getAlto() * lado);
-        double tiempo = tiempo();
         for (int y = 0; y < mapa.getAlto(); y++) {
             for (int x = 0; x < mapa.getAncho(); x++) {
                 Posicion p = new Posicion(x, y);
-                Dibujos.terreno(g2, mapa.getCasilla(p).getTerreno(), x * lado, y * lado, lado,
-                        y * mapa.getAncho() + x, tiempo);
-                g2.setStroke(new BasicStroke(1));
-                g2.setColor(new Color(30, 50, 10, 45));
-                g2.drawRect(x * lado, y * lado, lado, lado);
+                // Solo el agua se mueve; lo demas ya esta en el fondo guardado.
+                if (mapa.getCasilla(p).getTerreno() == Terreno.AGUA) {
+                    dibujarCasilla(g2, p, lado, tiempo);
+                }
                 if (destinos.contains(p)) {
                     g2.setColor(DESTINO);
                     g2.fillRoundRect(x * lado + 3, y * lado + 3, lado - 6, lado - 6, 12, 12);
@@ -200,6 +199,41 @@ public class TableroPanel extends JPanel {
                     tiempo - victoria);
         }
         g2.dispose();
+    }
+
+    /** Pinta el marco y el terreno guardados; los rehace si cambia el tamano. */
+    private void dibujarFondo(Graphics2D g) {
+        double escala = g.getTransform().getScaleX();
+        int ancho = Math.max(1, (int) Math.ceil(getWidth() * escala));
+        int alto = Math.max(1, (int) Math.ceil(getHeight() * escala));
+        if (fondo == null || fondo.getWidth() != ancho || fondo.getHeight() != alto) {
+            fondo = new BufferedImage(ancho, alto, BufferedImage.TYPE_INT_RGB);
+            Graphics2D lienzo = fondo.createGraphics();
+            Estilo.suavizar(lienzo);
+            lienzo.scale(escala, escala);
+            lienzo.setPaint(new GradientPaint(0, 0, new Color(76, 54, 36), 0, getHeight(), new Color(34, 23, 15)));
+            lienzo.fillRect(0, 0, getWidth(), getHeight());
+            int lado = lado();
+            lienzo.translate(margenX(), margenY());
+            Mapa mapa = partida.getMapa();
+            dibujarMarco(lienzo, mapa.getAncho() * lado, mapa.getAlto() * lado);
+            for (int y = 0; y < mapa.getAlto(); y++) {
+                for (int x = 0; x < mapa.getAncho(); x++) {
+                    dibujarCasilla(lienzo, new Posicion(x, y), lado, 0);
+                }
+            }
+            lienzo.dispose();
+        }
+        g.drawImage(fondo, 0, 0, getWidth(), getHeight(), null);
+    }
+
+    private void dibujarCasilla(Graphics2D g, Posicion p, int lado, double tiempo) {
+        Mapa mapa = partida.getMapa();
+        Dibujos.terreno(g, mapa.getCasilla(p).getTerreno(), p.x() * lado, p.y() * lado, lado,
+                p.y() * mapa.getAncho() + p.x(), tiempo);
+        g.setStroke(new BasicStroke(1));
+        g.setColor(new Color(30, 50, 10, 45));
+        g.drawRect(p.x() * lado, p.y() * lado, lado, lado);
     }
 
     /** Segundos transcurridos desde que se creo el tablero. */
