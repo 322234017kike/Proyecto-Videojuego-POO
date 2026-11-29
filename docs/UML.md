@@ -10,16 +10,20 @@ flowchart LR
     J([Jugador])
     subgraph Imperios
         A(Iniciar partida nueva)
+        K(Sortear quién empieza)
+        L(Salir)
         B(Mover unidad)
         C(Atacar objetivo)
         D(Entrenar unidad)
         E(Terminar turno)
-        F(Guardar partida)
-        G(Cargar partida)
+        F(Guardar partida con nombre)
+        G(Elegir y cargar partida)
         H(Cobrar ingreso)
         I(Registrar en historial)
     end
     J --- A
+    J --- L
+    A -. include .-> K
     J --- B
     J --- C
     J --- D
@@ -67,6 +71,8 @@ classDiagram
     class Partida {
         -int turno
         -Bando bandoActual
+        -Bando primerBando
+        +comenzarCon(Bando)
         +objetivoEn(Posicion) Atacable
         +estaLibre(Posicion) boolean
         +getGanador() Bando
@@ -80,6 +86,24 @@ classDiagram
         +destinosPosibles(int) List~Posicion~
         +objetivosPosibles(int) List~Posicion~
     }
+    class MenuPrincipal {
+        -nuevaPartida()
+        -mostrarGuardadas()
+    }
+    class DialogoNombre {
+        +pedir(Component)$ String
+    }
+    class GestorPartida {
+        +nueva() Partida
+        +nueva(Bando) Partida
+        +listarGuardadas() List~String~
+        +guardar(Partida, String)
+        +cargar(String) Partida
+    }
+    JFrame <|-- MenuPrincipal
+    MenuPrincipal --> GestorPartida
+    MenuPrincipal ..> VentanaJuego : abre
+    VentanaJuego ..> DialogoNombre
     class VentanaJuego {
         +entrenar(TipoUnidad)
         +terminarTurno()
@@ -114,6 +138,7 @@ classDiagram
     Partida *-- "many" Edificio
     Unidad --> TipoUnidad
     TipoUnidad *-- Arma
+    note for TipoUnidad "cruzaAgua: solo el Mago salta el lago"
     ServicioJuego --> Partida
     JuegoConsola --> ServicioJuego
     JuegoConsola --> VistaConsola
@@ -175,11 +200,16 @@ sequenceDiagram
 
 ```mermaid
 stateDiagram-v2
-    [*] --> TurnoAzul : partida nueva
+    [*] --> Menu
+    Menu --> TurnoAzul : nueva, sale azul
+    Menu --> TurnoRojo : nueva, sale rojo
+    Menu --> TurnoAzul : cargar
+    Menu --> [*] : salir
     TurnoAzul --> TurnoRojo : fin
     TurnoRojo --> TurnoAzul : fin
     TurnoAzul --> Terminada : cae el castillo rojo
     TurnoRojo --> Terminada : cae el castillo azul
     Terminada --> TurnoAzul : nueva
+    Terminada --> TurnoRojo : nueva
     Terminada --> [*] : salir
 ```
