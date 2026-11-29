@@ -103,6 +103,7 @@ classDiagram
     JFrame <|-- MenuPrincipal
     MenuPrincipal --> GestorPartida
     MenuPrincipal ..> VentanaJuego : abre
+    VentanaJuego ..> MenuPrincipal : regresa al cerrar
     VentanaJuego ..> DialogoNombre
     class VentanaJuego {
         +entrenar(TipoUnidad)
@@ -203,6 +204,9 @@ stateDiagram-v2
     Menu --> TurnoRojo : nueva, sale rojo
     Menu --> TurnoAzul : cargar
     Menu --> [*] : salir
+    TurnoAzul --> Menu : cerrar ventana
+    TurnoRojo --> Menu : cerrar ventana
+    Terminada --> Menu : cerrar ventana
     TurnoAzul --> TurnoRojo : fin
     TurnoRojo --> TurnoAzul : fin
     TurnoAzul --> Terminada : cae el castillo rojo
