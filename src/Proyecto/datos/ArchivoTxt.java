@@ -1,6 +1,8 @@
 package Proyecto.datos;
 
 import java.io.IOException;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -11,16 +13,31 @@ import java.util.List;
 /** Operaciones basicas sobre los archivos de texto. */
 public final class ArchivoTxt {
     public static final String SEPARADOR = "|";
+    private static final String BOM = "\uFEFF";
 
     private ArchivoTxt() {
     }
 
     /** Lineas utiles: sin vacias ni comentarios (#). */
     public static List<String> leer(Path ruta) throws IOException {
-        return Files.readAllLines(ruta, StandardCharsets.UTF_8).stream()
+        return contenido(ruta).lines()
                 .map(String::strip)
                 .filter(linea -> !linea.isEmpty() && !linea.startsWith("#"))
                 .toList();
+    }
+
+    /**
+     * Lee en UTF-8, quitando la marca BOM que agregan algunos editores. Si el
+     * archivo no es UTF-8 se interpreta como ANSI de Windows.
+     */
+    private static String contenido(Path ruta) throws IOException {
+        String texto;
+        try {
+            texto = Files.readString(ruta, StandardCharsets.UTF_8);
+        } catch (CharacterCodingException e) {
+            texto = Files.readString(ruta, Charset.forName("windows-1252"));
+        }
+        return texto.startsWith(BOM) ? texto.substring(BOM.length()) : texto;
     }
 
     public static void escribir(Path ruta, List<String> lineas) throws IOException {
