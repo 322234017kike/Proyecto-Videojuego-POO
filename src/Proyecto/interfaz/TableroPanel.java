@@ -3,12 +3,10 @@ package Proyecto.interfaz;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.FontMetrics;
+import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
-import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.List;
@@ -31,10 +29,12 @@ import Proyecto.modelo.Unidad;
 public class TableroPanel extends JPanel {
     private static final long serialVersionUID = 1L;
     private static final int CELDA_INICIAL = 56;
+    /** Espacio que ocupa el marco alrededor del mapa. */
+    private static final int MARCO = 18;
 
     static final Color AZUL = new Color(37, 99, 200);
     static final Color ROJO = new Color(190, 50, 45);
-    private static final Color DESTINO = new Color(255, 255, 255, 110);
+    private static final Color DESTINO = new Color(255, 248, 200, 90);
     private static final Color SELECCION = new Color(255, 215, 0);
     private static final Color OBJETIVO = new Color(255, 40, 40);
 
@@ -76,16 +76,17 @@ public class TableroPanel extends JPanel {
     @Override
     public Dimension getPreferredSize() {
         if (partida == null) {
-            return new Dimension(12 * CELDA_INICIAL, 10 * CELDA_INICIAL);
+            return new Dimension(12 * CELDA_INICIAL + 2 * MARCO, 10 * CELDA_INICIAL + 2 * MARCO);
         }
-        return new Dimension(partida.getMapa().getAncho() * CELDA_INICIAL,
-                partida.getMapa().getAlto() * CELDA_INICIAL);
+        return new Dimension(partida.getMapa().getAncho() * CELDA_INICIAL + 2 * MARCO,
+                partida.getMapa().getAlto() * CELDA_INICIAL + 2 * MARCO);
     }
 
     /** Lado de cada casilla segun el tamano actual del panel. */
     private int lado() {
         Mapa mapa = partida.getMapa();
-        return Math.max(1, Math.min(getWidth() / mapa.getAncho(), getHeight() / mapa.getAlto()));
+        return Math.max(1, Math.min((getWidth() - 2 * MARCO) / mapa.getAncho(),
+                (getHeight() - 2 * MARCO) / mapa.getAlto()));
     }
 
     private int margenX() {
@@ -132,27 +133,33 @@ public class TableroPanel extends JPanel {
             return;
         }
         Graphics2D g2 = (Graphics2D) g.create();
-        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        Estilo.suavizar(g2);
+        g2.setPaint(new GradientPaint(0, 0, new Color(76, 54, 36), 0, getHeight(), new Color(34, 23, 15)));
+        g2.fillRect(0, 0, getWidth(), getHeight());
         int lado = lado();
         g2.translate(margenX(), margenY());
         Mapa mapa = partida.getMapa();
+        dibujarMarco(g2, mapa.getAncho() * lado, mapa.getAlto() * lado);
+        double tiempo = tiempo();
         for (int y = 0; y < mapa.getAlto(); y++) {
             for (int x = 0; x < mapa.getAncho(); x++) {
                 Posicion p = new Posicion(x, y);
-                dibujarTerreno(g2, mapa.getCasilla(p).getTerreno(), x * lado, y * lado, lado);
+                Dibujos.terreno(g2, mapa.getCasilla(p).getTerreno(), x * lado, y * lado, lado,
+                        y * mapa.getAncho() + x, tiempo);
+                g2.setStroke(new BasicStroke(1));
+                g2.setColor(new Color(30, 50, 10, 45));
+                g2.drawRect(x * lado, y * lado, lado, lado);
                 if (destinos.contains(p)) {
                     g2.setColor(DESTINO);
-                    g2.fillRect(x * lado, y * lado, lado, lado);
+                    g2.fillRoundRect(x * lado + 3, y * lado + 3, lado - 6, lado - 6, 12, 12);
+                    g2.setColor(new Color(255, 250, 215, 210));
+                    g2.setStroke(new BasicStroke(2));
+                    g2.drawRoundRect(x * lado + 3, y * lado + 3, lado - 6, lado - 6, 12, 12);
                 }
-                g2.setColor(new Color(0, 0, 0, 50));
-                g2.drawRect(x * lado, y * lado, lado, lado);
             }
         }
         for (Edificio e : partida.getEdificios()) {
-            dibujarEdificio(g2, e, lado);
-        }
-        for (Unidad u : partida.getUnidades()) {
-            dibujarUnidad(g2, u, lado);
+            dibujarEdificio(g2, e, lado, tiempo);
         }
         for (Posicion p : objetivos) {
             marco(g2, p, lado, OBJETIVO);
@@ -160,95 +167,62 @@ public class TableroPanel extends JPanel {
         if (seleccion != null) {
             marco(g2, seleccion, lado, SELECCION);
         }
+        for (Unidad u : partida.getUnidades()) {
+            dibujarUnidad(g2, u, lado);
+        }
         g2.dispose();
     }
 
-    private void dibujarTerreno(Graphics2D g, Terreno terreno, int x, int y, int lado) {
-        g.setColor(switch (terreno) {
-            case LLANO -> new Color(150, 195, 105);
-            case BOSQUE -> new Color(110, 165, 90);
-            case MONTANA -> new Color(170, 160, 135);
-            case AGUA -> new Color(85, 150, 205);
-        });
-        g.fillRect(x, y, lado, lado);
-        if (terreno == Terreno.BOSQUE) {
-            g.setColor(new Color(40, 100, 50));
-            triangulo(g, x + lado / 10, y + lado * 8 / 10, lado * 5 / 10, lado * 6 / 10);
-            triangulo(g, x + lado * 4 / 10, y + lado * 9 / 10, lado * 5 / 10, lado * 7 / 10);
-        } else if (terreno == Terreno.MONTANA) {
-            g.setColor(new Color(105, 95, 80));
-            triangulo(g, x + lado / 20, y + lado * 9 / 10, lado * 9 / 10, lado * 8 / 10);
-            g.setColor(Color.WHITE);
-            triangulo(g, x + lado * 35 / 100, y + lado * 34 / 100, lado * 3 / 10, lado * 24 / 100);
-        } else if (terreno == Terreno.AGUA) {
-            g.setColor(new Color(220, 240, 255, 130));
-            g.drawArc(x + lado / 8, y + lado / 4, lado / 3, lado / 5, 0, 180);
-            g.drawArc(x + lado / 2, y + lado * 6 / 10, lado / 3, lado / 5, 0, 180);
-        }
+    /** Segundos transcurridos; con 0 el tablero se ve quieto. */
+    private double tiempo() {
+        return 0;
     }
 
-    private void triangulo(Graphics2D g, int x, int base, int ancho, int alto) {
-        g.fillPolygon(new int[] { x, x + ancho / 2, x + ancho },
-                new int[] { base, base - alto, base }, 3);
-    }
-
-    private void dibujarEdificio(Graphics2D g, Edificio e, int lado) {
-        int x = e.getPosicion().x() * lado;
-        int y = e.getPosicion().y() * lado;
-        g.setColor(color(e.getBando()));
-        if (e instanceof Mina) {
-            g.fillPolygon(new int[] { x + lado / 2, x + lado * 9 / 10, x + lado / 2, x + lado / 10 },
-                    new int[] { y + lado / 10, y + lado / 2, y + lado * 8 / 10, y + lado / 2 }, 4);
-        } else {
-            // Castillo: muro con tres almenas.
-            g.fillRect(x + lado / 8, y + lado * 3 / 10, lado * 3 / 4, lado / 2);
-            for (int i = 0; i < 3; i++) {
-                g.fillRect(x + lado / 8 + i * lado * 3 / 10, y + lado / 8, lado * 15 / 100, lado / 5);
+    /** Marco de madera con remaches dorados alrededor del mapa. */
+    private void dibujarMarco(Graphics2D g, int ancho, int alto) {
+        int m = MARCO - 2;
+        g.setColor(new Color(0, 0, 0, 90));
+        g.fillRoundRect(-m + 5, -m + 7, ancho + 2 * m, alto + 2 * m, 18, 18);
+        Estilo.madera(g, -m, -m, ancho + 2 * m, alto + 2 * m, 18, Estilo.MADERA_CLARA, Estilo.MADERA_OSCURA);
+        g.setStroke(new BasicStroke(2));
+        g.setColor(Estilo.ORO);
+        g.drawRoundRect(-m, -m, ancho + 2 * m, alto + 2 * m, 18, 18);
+        g.drawRect(-2, -2, ancho + 3, alto + 3);
+        for (int x : new int[] { -m + 2, ancho + m - 10 }) {
+            for (int y : new int[] { -m + 2, alto + m - 10 }) {
+                g.fillOval(x, y, 8, 8);
             }
         }
-        letra(g, String.valueOf(e.getSimbolo()), x + lado / 2, y + lado / 2, lado / 3);
-        letraPequena(g, String.valueOf(e.getVida()), x + lado / 2, y + lado * 9 / 10, lado);
+    }
+
+    private void dibujarEdificio(Graphics2D g, Edificio e, int lado, double tiempo) {
+        int x = e.getPosicion().x() * lado;
+        int y = e.getPosicion().y() * lado;
+        if (e instanceof Mina) {
+            Dibujos.mina(g, x, y, lado, color(e.getBando()), tiempo);
+        } else {
+            Dibujos.castillo(g, x, y, lado, color(e.getBando()), tiempo);
+        }
+        Dibujos.placa(g, x, y, lado, String.valueOf(e.getVida()));
     }
 
     private void dibujarUnidad(Graphics2D g, Unidad u, int lado) {
-        int x = u.getPosicion().x() * lado;
-        int y = u.getPosicion().y() * lado;
+        double x = u.getPosicion().x() * lado;
+        double y = u.getPosicion().y() * lado;
         boolean agotada = u.getBando() == partida.getBandoActual() && u.haAtacado();
-        Color base = color(u.getBando());
-        g.setColor(agotada ? base.darker().darker() : base);
-        g.fillOval(x + lado / 8, y + lado / 16, lado * 3 / 4, lado * 3 / 4);
-        g.setColor(Color.WHITE);
-        g.drawOval(x + lado / 8, y + lado / 16, lado * 3 / 4, lado * 3 / 4);
-        letra(g, String.valueOf(u.getTipo().simbolo()), x + lado / 2, y + lado * 7 / 16, lado / 3);
-        // Barra de vida.
-        int ancho = lado * 3 / 4;
-        int lleno = ancho * u.getVida() / u.getTipo().vidaMaxima();
-        g.setColor(Color.DARK_GRAY);
-        g.fillRect(x + lado / 8, y + lado * 85 / 100, ancho, lado / 10);
-        g.setColor(new Color(80, 230, 90));
-        g.fillRect(x + lado / 8, y + lado * 85 / 100, lleno, lado / 10);
-    }
-
-    private void letra(Graphics2D g, String texto, int centroX, int centroY, int tamano) {
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, Math.max(8, tamano)));
-        FontMetrics medidas = g.getFontMetrics();
-        g.setColor(Color.WHITE);
-        g.drawString(texto, centroX - medidas.stringWidth(texto) / 2,
-                centroY + (medidas.getAscent() - medidas.getDescent()) / 2);
-    }
-
-    private void letraPequena(Graphics2D g, String texto, int centroX, int centroY, int lado) {
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, Math.max(8, lado / 5)));
-        int ancho = g.getFontMetrics().stringWidth(texto);
-        g.setColor(new Color(0, 0, 0, 150));
-        g.fillRect(centroX - ancho / 2 - 2, centroY - lado / 10, ancho + 4, lado / 5);
-        letra(g, texto, centroX, centroY, lado / 5);
+        Dibujos.ficha(g, x, y, lado, color(u.getBando()), u.getTipo().codigo(), u.getTipo().simbolo(), agotada);
+        Dibujos.vida(g, x, y, lado, (double) u.getVida() / u.getTipo().vidaMaxima());
     }
 
     private void marco(Graphics2D g, Posicion p, int lado, Color color) {
+        int x = p.x() * lado;
+        int y = p.y() * lado;
+        g.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), 80));
+        g.setStroke(new BasicStroke(8));
+        g.drawRoundRect(x + 3, y + 3, lado - 6, lado - 6, 14, 14);
         g.setColor(color);
         g.setStroke(new BasicStroke(3));
-        g.drawRect(p.x() * lado + 2, p.y() * lado + 2, lado - 4, lado - 4);
+        g.drawRoundRect(x + 3, y + 3, lado - 6, lado - 6, 14, 14);
     }
 
     private static Color color(Bando bando) {
