@@ -107,6 +107,8 @@ public class MenuPrincipal extends JFrame {
         lista.setSelectionForeground(Estilo.PERGAMINO);
         lista.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         lista.setVisibleRowCount(Math.min(FILAS_VISIBLES, nombres.size()));
+        lista.setFixedCellHeight(32);
+        lista.setBorder(BorderFactory.createEmptyBorder(2, 10, 2, 10));
         Runnable abrir = () -> {
             String nombre = lista.getSelectedValue();
             if (nombre != null) {

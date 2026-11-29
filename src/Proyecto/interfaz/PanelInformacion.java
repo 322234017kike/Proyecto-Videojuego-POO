@@ -7,6 +7,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridLayout;
 import java.awt.Insets;
+import java.awt.Rectangle;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -17,6 +18,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JViewport;
+import javax.swing.Scrollable;
 import javax.swing.border.TitledBorder;
 
 import Proyecto.modelo.Bando;
@@ -24,7 +26,7 @@ import Proyecto.modelo.Partida;
 import Proyecto.modelo.TipoUnidad;
 
 /** Columna derecha: turno, oro, detalle, botones e historial. */
-public class PanelInformacion extends JPanel {
+public class PanelInformacion extends JPanel implements Scrollable {
     private static final long serialVersionUID = 1L;
     private static final int ANCHO = 440;
     private static final int LETRA_TURNO = 30;
@@ -95,6 +97,33 @@ public class PanelInformacion extends JPanel {
         Graphics2D g2 = (Graphics2D) g.create();
         Estilo.pergamino(g2, getWidth(), getHeight());
         g2.dispose();
+    }
+
+    @Override
+    public Dimension getPreferredScrollableViewportSize() {
+        return getPreferredSize();
+    }
+
+    @Override
+    public int getScrollableUnitIncrement(Rectangle visible, int orientacion, int direccion) {
+        return LETRA;
+    }
+
+    @Override
+    public int getScrollableBlockIncrement(Rectangle visible, int orientacion, int direccion) {
+        return visible.height;
+    }
+
+    /** El ancho se adapta para que la barra de desplazamiento no tape nada. */
+    @Override
+    public boolean getScrollableTracksViewportWidth() {
+        return true;
+    }
+
+    /** Llena el alto disponible; si es menor del necesario, se desplaza. */
+    @Override
+    public boolean getScrollableTracksViewportHeight() {
+        return getParent() instanceof JViewport vista && vista.getHeight() > getPreferredSize().height;
     }
 
     /** Actualiza el marcador y activa solo los botones que se pueden usar. */
