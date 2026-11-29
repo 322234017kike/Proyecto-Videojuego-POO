@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.Arrays;
 import java.util.List;
 
 /** Operaciones basicas sobre los archivos de texto. */
@@ -31,8 +32,11 @@ public final class ArchivoTxt {
                 StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
 
+    /** Separa una linea en campos; ignora espacios y tabuladores usados para alinear. */
     public static String[] campos(String linea) {
-        return linea.split("\\" + SEPARADOR, -1);
+        return Arrays.stream(linea.split("\\" + SEPARADOR, -1))
+                .map(String::strip)
+                .toArray(String[]::new);
     }
 
     public static String unir(Object... campos) {
