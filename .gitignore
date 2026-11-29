@@ -5,3 +5,6 @@ bin/
 datos/partida.txt
 datos/historial.txt
 datos/partidas/
+# Compilados y sitio de la version web
+web/sitio/
+web/temporal/
