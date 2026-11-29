@@ -1,6 +1,8 @@
 package Proyecto.interfaz;
 
 import java.awt.BorderLayout;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.io.IOException;
 import java.util.List;
 
@@ -47,6 +49,13 @@ public class VentanaJuego extends JFrame implements PanelInformacion.Acciones {
         add(panel, BorderLayout.EAST);
         add(estado, BorderLayout.SOUTH);
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        // Al cerrar el tablero se regresa al menu; salir del programa se hace desde ahi.
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                new MenuPrincipal(gestor).setVisible(true);
+            }
+        });
         refrescar();
         anunciarInicio();
         pack();
