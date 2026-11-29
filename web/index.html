@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <title>Imperios</title>
+  <link rel="preconnect" href="https://cjrtnc.leaningtech.com" crossorigin>
   <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+  <script src="precarga.js"></script>
 </head>
 <body style="margin:0; overflow:hidden; background:#221710; color:#f2e3be; font-family:serif">
   <p id="estado" style="position:fixed; top:40%; left:0; right:0; margin:0; z-index:9999; pointer-events:none; text-align:center; font-size:22px">Cargando Imperios… la primera vez puede tardar.</p>
@@ -15,7 +17,18 @@
     async function abrir() {
       const estado = document.getElementById("estado");
       try {
-        await cheerpjInit({ version: 17, status: "none" });
+        await cheerpjInit({
+          version: 17,
+          status: "none",
+          preloadResources: PRECARGA,
+          preloadProgress: (listo, total) => {
+            if (listo < total) {
+              estado.textContent = "Descargando Imperios… " + Math.floor(100 * listo / total) + " %";
+            } else {
+              estado.textContent = "Abriendo el juego…";
+            }
+          }
+        });
         const juego = document.getElementById("juego");
         cheerpjCreateDisplay(-1, -1, juego);
         // El aviso de carga se quita hasta que aparece la primera ventana de Java.
