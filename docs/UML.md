@@ -108,6 +108,7 @@ classDiagram
     JPanel <|-- FondoMenu
     Icon <|.. Moneda
     Scrollable <|.. PanelInformacion
+    MainWeb ..> Main : version web
     MenuPrincipal *-- FondoMenu
     MenuPrincipal *-- BotonMedieval
     PanelInformacion *-- BotonMedieval
