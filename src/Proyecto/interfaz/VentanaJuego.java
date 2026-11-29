@@ -1,6 +1,8 @@
 package Proyecto.interfaz;
 
 import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.GraphicsEnvironment;
 import java.awt.Font;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -10,6 +12,8 @@ import java.util.List;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JScrollPane;
+import javax.swing.ScrollPaneConstants;
 import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
 
@@ -26,6 +30,8 @@ import Proyecto.servicio.ServicioJuego;
 /** Ventana principal: convierte clics y botones en jugadas. */
 public class VentanaJuego extends JFrame implements PanelInformacion.Acciones {
     private static final long serialVersionUID = 1L;
+    private static final int ANCHO_MINIMO = 900;
+    private static final int ALTO_MINIMO = 560;
     private static final String AYUDA = "Clic en una unidad para elegirla. Casillas claras: mover. "
             + "Marco rojo: atacar. Clic derecho: cancelar.";
 
@@ -51,7 +57,12 @@ public class VentanaJuego extends JFrame implements PanelInformacion.Acciones {
         estado.setBackground(Estilo.MADERA_OSCURA);
         estado.setForeground(Estilo.PERGAMINO);
         add(tablero, BorderLayout.CENTER);
-        add(panel, BorderLayout.EAST);
+        // Si la pantalla es baja, el panel se desplaza en lugar de cortarse.
+        JScrollPane lateral = new JScrollPane(panel, ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
+                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        lateral.setBorder(null);
+        lateral.getVerticalScrollBar().setUnitIncrement(20);
+        add(lateral, BorderLayout.EAST);
         add(estado, BorderLayout.SOUTH);
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         // Al cerrar el tablero se regresa al menu; salir del programa se hace desde ahi.
@@ -64,10 +75,17 @@ public class VentanaJuego extends JFrame implements PanelInformacion.Acciones {
         refrescar();
         anunciarInicio();
         pack();
-        setMinimumSize(getSize());
+        ajustarA(GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds().getSize());
         setLocationRelativeTo(null);
         // Abre ocupando toda la pantalla; al restaurar vuelve al tamano calculado arriba.
         setExtendedState(MAXIMIZED_BOTH);
+    }
+
+    /** Evita que el tamano inicial o el minimo superen el espacio disponible. */
+    void ajustarA(Dimension disponible) {
+        setSize(Math.min(getWidth(), disponible.width), Math.min(getHeight(), disponible.height));
+        setMinimumSize(new Dimension(Math.min(ANCHO_MINIMO, disponible.width),
+                Math.min(ALTO_MINIMO, disponible.height)));
     }
 
     /** Clic izquierdo: ataca, mueve o selecciona segun lo que haya en la casilla. */
