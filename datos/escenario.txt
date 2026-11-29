@@ -1,4 +1,6 @@
 # Estado inicial de una partida nueva
+# Quien empieza se sortea. Recibe el oro del reino escrito en TURNO (100) y el
+# otro reino el oro restante (0), que cobra 50 al iniciar su primer turno.
 
 # TURNO		|numero		|bando
 TURNO		|1			|AZUL
@@ -6,7 +8,7 @@ TURNO		|1			|AZUL
 
 # JUGADOR	|bando		|oro
 JUGADOR		|AZUL		|100
-JUGADOR		|ROJO		|50
+JUGADOR		|ROJO		|0
 
 
 # EDIFICIO	|tipo		|bando|x |y|vida

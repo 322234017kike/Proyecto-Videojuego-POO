@@ -47,6 +47,7 @@ public class VentanaJuego extends JFrame implements PanelInformacion.Acciones {
         add(estado, BorderLayout.SOUTH);
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         refrescar();
+        anunciarInicio();
         pack();
         setMinimumSize(getSize());
         setLocationRelativeTo(null);
@@ -117,9 +118,19 @@ public class VentanaJuego extends JFrame implements PanelInformacion.Acciones {
             panel.limpiarRegistro();
             estado.setText(guardada ? "Partida cargada" : AYUDA);
             refrescar();
+            if (!guardada) {
+                anunciarInicio();
+            }
         } catch (IOException e) {
             errorDeArchivo(e);
         }
+    }
+
+    /** Avisa que reino salio sorteado para empezar. */
+    private void anunciarInicio() {
+        String mensaje = "Empieza el reino " + juego.getPartida().getBandoActual();
+        panel.anotar(mensaje);
+        estado.setText(mensaje + ". " + AYUDA);
     }
 
     Partida getPartida() {

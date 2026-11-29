@@ -14,11 +14,18 @@ public class Partida {
     private final List<Edificio> edificios = new ArrayList<>();
     private int turno;
     private Bando bandoActual;
+    /** El que jugo primero: al volver a el empieza un turno nuevo. */
+    private Bando primerBando;
 
     public Partida(Mapa mapa, int turno, Bando bandoActual) {
+        this(mapa, turno, bandoActual, Bando.AZUL);
+    }
+
+    public Partida(Mapa mapa, int turno, Bando bandoActual, Bando primerBando) {
         this.mapa = mapa;
         this.turno = turno;
         this.bandoActual = bandoActual;
+        this.primerBando = primerBando;
     }
 
     public Mapa getMapa() {
@@ -31,6 +38,10 @@ public class Partida {
 
     public Bando getBandoActual() {
         return bandoActual;
+    }
+
+    public Bando getPrimerBando() {
+        return primerBando;
     }
 
     public Jugador getJugador(Bando bando) {
@@ -127,10 +138,26 @@ public class Partida {
         return edificios.stream().anyMatch(e -> e instanceof Castillo && e.getBando() == bando);
     }
 
-    /** Pasa el turno al rival. El numero sube cuando vuelve a jugar AZUL. */
+    /**
+     * Decide quien empieza una partida nueva. Si no es el bando que indica el
+     * escenario, los dos reinos intercambian su oro inicial.
+     */
+    public void comenzarCon(Bando primero) {
+        if (primero != bandoActual) {
+            Jugador antes = getJugador(bandoActual);
+            Jugador despues = getJugador(primero);
+            int oroAntes = antes.getOro();
+            agregar(new Jugador(antes.getBando(), despues.getOro()));
+            agregar(new Jugador(despues.getBando(), oroAntes));
+            bandoActual = primero;
+        }
+        primerBando = primero;
+    }
+
+    /** Pasa el turno al rival. El numero sube cuando vuelve a jugar el primero. */
     public void cambiarTurno() {
         bandoActual = bandoActual.rival();
-        if (bandoActual == Bando.AZUL) {
+        if (bandoActual == primerBando) {
             turno++;
         }
     }

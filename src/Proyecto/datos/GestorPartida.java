@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 
 import Proyecto.modelo.Arma;
 import Proyecto.modelo.Bando;
@@ -24,6 +25,7 @@ import Proyecto.modelo.Unidad;
 public class GestorPartida {
     private final Path carpeta;
     private final Map<String, TipoUnidad> tipos;
+    private final Random azar = new Random();
 
     public GestorPartida(Path carpeta) throws IOException {
         this.carpeta = carpeta;
@@ -40,8 +42,16 @@ public class GestorPartida {
                 entero(c[6]), entero(c[7]), new Arma(c[8], entero(c[9])));
     }
 
+    /** Partida nueva en la que se sortea que reino juega primero. */
     public Partida nueva() throws IOException {
-        return leer(carpeta.resolve("escenario.txt"));
+        return nueva(Bando.values()[azar.nextInt(Bando.values().length)]);
+    }
+
+    /** Partida nueva en la que empieza el reino indicado. */
+    public Partida nueva(Bando primero) throws IOException {
+        Partida partida = leer(carpeta.resolve("escenario.txt"));
+        partida.comenzarCon(primero);
+        return partida;
     }
 
     public boolean hayGuardada() {
@@ -64,7 +74,9 @@ public class GestorPartida {
             String[] c = ArchivoTxt.campos(linea);
             try {
                 if (c[0].equals("TURNO")) {
-                    partida = new Partida(mapa, entero(c[1]), Bando.valueOf(c[2]));
+                    // El cuarto campo (quien empezo) no esta en escenario.txt.
+                    Bando primero = c.length > 3 ? Bando.valueOf(c[3]) : Bando.AZUL;
+                    partida = new Partida(mapa, entero(c[1]), Bando.valueOf(c[2]), primero);
                     continue;
                 }
                 if (partida == null) {
@@ -115,7 +127,8 @@ public class GestorPartida {
 
     public void guardar(Partida partida) throws IOException {
         List<String> lineas = new ArrayList<>();
-        lineas.add(ArchivoTxt.unir("TURNO", partida.getTurno(), partida.getBandoActual()));
+        lineas.add(ArchivoTxt.unir("TURNO", partida.getTurno(), partida.getBandoActual(),
+                partida.getPrimerBando()));
         for (Bando bando : Bando.values()) {
             lineas.add(ArchivoTxt.unir("JUGADOR", bando, partida.getJugador(bando).getOro()));
         }
