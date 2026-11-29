@@ -78,7 +78,9 @@ public class VistaConsola {
                   entrenar TIPO     compra una unidad junto a tu castillo
                   tipos             muestra costos y estadisticas
                   fin               termina tu turno
-                  guardar / cargar  guarda o recupera la partida
+                  guardar NOMBRE    guarda la partida (nombre solo con letras)
+                  cargar NOMBRE     recupera una partida guardada
+                  partidas          lista las partidas guardadas
                   nueva             reinicia la partida
                   ayuda / salir
                 Mapa: . llano   * bosque (+4 def)   ^ montana (+8 def)   ~ agua

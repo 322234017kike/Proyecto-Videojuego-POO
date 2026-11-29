@@ -6,8 +6,12 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import Proyecto.modelo.Arma;
 import Proyecto.modelo.Bando;
@@ -23,6 +27,12 @@ import Proyecto.modelo.Unidad;
 
 /** Carga y guarda las partidas en la carpeta de datos. */
 public class GestorPartida {
+    public static final int LARGO_MAXIMO = 30;
+    private static final String EXTENSION = ".txt";
+    /** Solo letras; Windows ademas reserva algunos nombres de archivo. */
+    private static final Pattern NOMBRE = Pattern.compile("\\p{L}{1," + LARGO_MAXIMO + "}");
+    private static final Set<String> RESERVADOS = Set.of("CON", "PRN", "AUX", "NUL");
+
     private final Path carpeta;
     private final Map<String, TipoUnidad> tipos;
     private final Random azar = new Random();
@@ -61,12 +71,39 @@ public class GestorPartida {
         return partida;
     }
 
-    public boolean hayGuardada() {
-        return Files.exists(carpeta.resolve("partida.txt"));
+    public static boolean esNombreValido(String nombre) {
+        return NOMBRE.matcher(nombre).matches() && !RESERVADOS.contains(nombre.toUpperCase(Locale.ROOT));
     }
 
-    public Partida cargar() throws IOException {
-        return leer(carpeta.resolve("partida.txt"));
+    /** Nombres de las partidas guardadas, en orden alfabetico. */
+    public List<String> listarGuardadas() throws IOException {
+        Path guardadas = carpeta.resolve("partidas");
+        if (!Files.isDirectory(guardadas)) {
+            return List.of();
+        }
+        try (Stream<Path> archivos = Files.list(guardadas)) {
+            return archivos.map(a -> a.getFileName().toString())
+                    .filter(a -> a.endsWith(EXTENSION))
+                    .map(a -> a.substring(0, a.length() - EXTENSION.length()))
+                    .filter(GestorPartida::esNombreValido)
+                    .sorted(String.CASE_INSENSITIVE_ORDER)
+                    .toList();
+        }
+    }
+
+    public boolean existe(String nombre) {
+        return esNombreValido(nombre) && Files.exists(rutaDe(nombre));
+    }
+
+    public Partida cargar(String nombre) throws IOException {
+        if (!existe(nombre)) {
+            throw new IOException("No hay una partida guardada con el nombre " + nombre);
+        }
+        return leer(rutaDe(nombre));
+    }
+
+    private Path rutaDe(String nombre) {
+        return carpeta.resolve("partidas").resolve(nombre + EXTENSION);
     }
 
     private Partida leer(Path ruta) throws IOException {
@@ -132,7 +169,11 @@ public class GestorPartida {
                 Boolean.parseBoolean(c[7]), Boolean.parseBoolean(c[8]));
     }
 
-    public void guardar(Partida partida) throws IOException {
+    /** Guarda con ese nombre; si ya existia, la reemplaza. */
+    public void guardar(Partida partida, String nombre) throws IOException {
+        if (!esNombreValido(nombre)) {
+            throw new IOException("El nombre solo puede tener letras (maximo " + LARGO_MAXIMO + ")");
+        }
         List<String> lineas = new ArrayList<>();
         lineas.add(ArchivoTxt.unir("TURNO", partida.getTurno(), partida.getBandoActual(),
                 partida.getPrimerBando()));
@@ -147,7 +188,8 @@ public class GestorPartida {
             lineas.add(ArchivoTxt.unir("UNIDAD", u.getId(), u.getTipo().codigo(), u.getBando(),
                     u.getPosicion().x(), u.getPosicion().y(), u.getVida(), u.haMovido(), u.haAtacado()));
         }
-        ArchivoTxt.escribir(carpeta.resolve("partida.txt"), lineas);
+        Files.createDirectories(carpeta.resolve("partidas"));
+        ArchivoTxt.escribir(rutaDe(nombre), lineas);
     }
 
     public void registrar(String evento) throws IOException {

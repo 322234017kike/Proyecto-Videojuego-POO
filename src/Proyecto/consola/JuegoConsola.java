@@ -1,6 +1,7 @@
 package Proyecto.consola;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Locale;
 import java.util.Scanner;
 
@@ -69,15 +70,19 @@ public class JuegoConsola {
             case "tipos" -> System.out.println(vista.tipos(gestor.getTipos().values()));
             case "ayuda" -> System.out.println(vista.ayuda());
             case "guardar" -> {
-                gestor.guardar(juego.getPartida());
-                System.out.println("Partida guardada");
+                exigirArgumentos(p, 1);
+                gestor.guardar(juego.getPartida(), p[1]);
+                System.out.println("Partida guardada como " + p[1]);
             }
             case "cargar" -> {
-                if (!gestor.hayGuardada()) {
-                    throw new ReglaException("Todavia no hay una partida guardada");
-                }
-                juego = new ServicioJuego(gestor.cargar());
+                exigirArgumentos(p, 1);
+                juego = new ServicioJuego(gestor.cargar(p[1]));
                 mostrar();
+            }
+            case "partidas" -> {
+                List<String> nombres = gestor.listarGuardadas();
+                System.out.println(nombres.isEmpty() ? "No hay partidas guardadas"
+                        : "Partidas guardadas: " + String.join(", ", nombres));
             }
             case "nueva" -> {
                 juego = new ServicioJuego(gestor.nueva());
