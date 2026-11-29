@@ -34,6 +34,8 @@ public class TableroPanel extends JPanel {
     /** Espacio que ocupa el marco alrededor del mapa. */
     private static final int MARCO = 18;
     private static final int MILISEGUNDOS = 50;
+    /** Tiempo minimo que se ve la victoria antes de aceptar el clic de salida. */
+    private static final double SEGUNDOS_DE_VICTORIA = 1.8;
 
     static final Color AZUL = new Color(37, 99, 200);
     static final Color ROJO = new Color(190, 50, 45);
@@ -84,6 +86,11 @@ public class TableroPanel extends JPanel {
             victoria = tiempo();
         }
         repaint();
+    }
+
+    /** Verdadero cuando el cartel de victoria ya se pudo leer. */
+    boolean victoriaVista() {
+        return victoria >= 0 && tiempo() - victoria >= SEGUNDOS_DE_VICTORIA;
     }
 
     /** La animacion solo corre mientras el tablero esta en una ventana. */

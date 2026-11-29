@@ -73,7 +73,10 @@ public class VentanaJuego extends JFrame implements PanelInformacion.Acciones {
     /** Clic izquierdo: ataca, mueve o selecciona segun lo que haya en la casilla. */
     void elegir(Posicion p) {
         if (juego.getPartida().getGanador() != null) {
-            volverAlMenu();
+            // Un doble clic en el golpe final no debe saltarse el cartel.
+            if (tablero.victoriaVista()) {
+                volverAlMenu();
+            }
             return;
         }
         Unidad elegida = unidadElegida();
