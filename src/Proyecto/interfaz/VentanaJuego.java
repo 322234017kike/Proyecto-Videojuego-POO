@@ -61,6 +61,8 @@ public class VentanaJuego extends JFrame implements PanelInformacion.Acciones {
         pack();
         setMinimumSize(getSize());
         setLocationRelativeTo(null);
+        // Abre ocupando toda la pantalla; al restaurar vuelve al tamano calculado arriba.
+        setExtendedState(MAXIMIZED_BOTH);
     }
 
     /** Clic izquierdo: ataca, mueve o selecciona segun lo que haya en la casilla. */
